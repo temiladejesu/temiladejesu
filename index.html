@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Temilade-Jesu — Data Analyst</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root{
+    --ink:#12181B;
+    --paper:#F6F4EF;
+    --panel:#FFFFFF;
+    --line:#DDD9CE;
+    --slate:#5B6B6F;
+    --signal:#C4552D;
+    --signal-soft:#F3DCC9;
+    --steady:#2F6B5E;
+    --steady-soft:#DCE9E2;
+    --gold:#B98B2A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px;}
+  a{color:inherit;text-decoration:none;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(246,244,239,0.88);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;}
+  .brand{font-family:'Fraunces',serif;font-weight:600;font-size:1.1rem;letter-spacing:-.01em;}
+  .brand span{color:var(--signal);}
+  .navlinks{display:flex;gap:28px;font-size:.85rem;font-weight:500;}
+  .navlinks a{color:var(--slate);transition:color .2s;}
+  .navlinks a:hover{color:var(--ink);}
+  .navcta{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.78rem;
+    border:1px solid var(--ink);
+    padding:8px 16px;
+    border-radius:2px;
+    transition:background .2s, color .2s;
+  }
+  .navcta:hover{background:var(--ink);color:var(--paper);}
+
+  /* ---------- HERO ---------- */
+  header.hero{padding:88px 0 64px;position:relative;overflow:hidden;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--signal);margin-bottom:22px;display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--signal);}
+  .hero-grid{display:grid;grid-template-columns:1.3fr .9fr;gap:48px;align-items:center;}
+  h1{
+    font-family:'Fraunces',serif;font-weight:600;
+    font-size:clamp(2.3rem,5vw,3.9rem);
+    line-height:1.02;letter-spacing:-.015em;margin-bottom:22px;
+  }
+  h1 em{font-style:italic;color:var(--signal);}
+  .dek{font-size:1.12rem;color:var(--slate);max-width:52ch;line-height:1.65;margin-bottom:32px;}
+  .hero-ctas{display:flex;gap:14px;flex-wrap:wrap;}
+  .btn{
+    font-family:'JetBrains Mono',monospace;font-size:.82rem;letter-spacing:.02em;
+    padding:13px 22px;border-radius:2px;display:inline-flex;align-items:center;gap:8px;
+    transition:transform .15s ease, background .2s;
+  }
+  .btn-primary{background:var(--ink);color:var(--paper);}
+  .btn-primary:hover{transform:translateY(-2px);}
+  .btn-ghost{border:1px solid var(--line);color:var(--ink);}
+  .btn-ghost:hover{border-color:var(--ink);}
+
+  /* signature element: a small "signal chart" motif */
+  .signal-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:26px 24px;
+    position:relative;
+  }
+  .signal-card .tag{
+    font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--slate);margin-bottom:14px;display:block;
+  }
+  .spark{display:flex;align-items:flex-end;gap:5px;height:70px;margin-bottom:16px;}
+  .spark div{flex:1;background:var(--signal-soft);border-radius:2px 2px 0 0;}
+  .spark div.hi{background:var(--signal);}
+  .signal-card .metric{font-family:'Fraunces',serif;font-weight:600;font-size:1.9rem;color:var(--ink);}
+  .signal-card .metric-label{font-size:.8rem;color:var(--slate);margin-top:4px;}
+
+  section{padding:64px 0;border-top:1px solid var(--line);}
+  .section-head{margin-bottom:32px;}
+  .section-num{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--slate);letter-spacing:.08em;}
+  h2{font-family:'Fraunces',serif;font-weight:600;font-size:1.7rem;margin:8px 0 10px;}
+  .section-note{color:var(--slate);font-size:.98rem;max-width:60ch;line-height:1.6;}
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;}
+  .about-grid p{color:var(--ink);font-size:1rem;line-height:1.7;margin-bottom:16px;}
+  .timeline{border-left:2px solid var(--line);padding-left:24px;}
+  .tl-item{margin-bottom:22px;position:relative;}
+  .tl-item::before{
+    content:"";position:absolute;left:-29px;top:5px;width:9px;height:9px;
+    border-radius:50%;background:var(--steady);
+  }
+  .tl-item .yr{font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--slate);letter-spacing:.05em;}
+  .tl-item .what{font-weight:600;font-size:.96rem;margin:3px 0 2px;}
+  .tl-item .where{font-size:.85rem;color:var(--slate);}
+
+  /* ---------- PROJECT ---------- */
+  .project-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:8px;
+    overflow:hidden;display:grid;grid-template-columns:1fr 1fr;
+  }
+  .project-media{
+    background:linear-gradient(135deg, var(--ink) 0%, #1e2a2e 100%);
+    padding:36px 32px;display:flex;flex-direction:column;justify-content:center;gap:18px;
+  }
+  .project-media .stat{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,255,255,0.12);padding-bottom:12px;}
+  .project-media .stat .n{font-family:'Fraunces',serif;font-weight:600;font-size:1.6rem;color:var(--signal-soft);}
+  .project-media .stat .l{font-size:.76rem;color:#9CA8AB;font-family:'JetBrains Mono',monospace;}
+  .project-body{padding:36px 34px;}
+  .project-body .tag{
+    font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--signal);margin-bottom:10px;display:block;
+  }
+  .project-body h3{font-family:'Fraunces',serif;font-weight:600;font-size:1.4rem;margin-bottom:12px;line-height:1.2;}
+  .project-body p{color:var(--slate);font-size:.94rem;line-height:1.65;margin-bottom:20px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;}
+  .chip{
+    font-family:'JetBrains Mono',monospace;font-size:.72rem;
+    background:var(--paper);border:1px solid var(--line);
+    padding:5px 10px;border-radius:3px;color:var(--slate);
+  }
+
+  /* ---------- SKILLS ---------- */
+  .skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .skill-group h4{
+    font-family:'JetBrains Mono',monospace;font-size:.74rem;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--gold);margin-bottom:14px;
+  }
+  .skill-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:.9rem;}
+  .skill-bar-track{background:#EDEAE1;border-radius:3px;height:6px;width:100%;overflow:hidden;margin-top:5px;}
+  .skill-bar-fill{height:100%;background:var(--steady);border-radius:3px;}
+  .skill-item{margin-bottom:14px;}
+
+  /* ---------- CONTACT ---------- */
+  .contact-panel{
+    background:var(--ink);color:var(--paper);border-radius:8px;
+    padding:56px 44px;display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center;
+  }
+  .contact-panel h2{color:var(--paper);}
+  .contact-panel .section-note{color:#B7C0C2;}
+  .contact-links{display:flex;flex-direction:column;gap:14px;}
+  .contact-links a{
+    font-family:'JetBrains Mono',monospace;font-size:.9rem;
+    display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.15);
+    padding-bottom:12px;color:var(--paper);
+  }
+  .contact-links a span.arrow{color:var(--signal-soft);}
+
+  footer{padding:32px 0 48px;color:var(--slate);font-size:.82rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+
+  @media (max-width:800px){
+    .hero-grid{grid-template-columns:1fr;}
+    .about-grid{grid-template-columns:1fr;}
+    .project-card{grid-template-columns:1fr;}
+    .skills-grid{grid-template-columns:1fr;}
+    .contact-panel{grid-template-columns:1fr;padding:40px 26px;}
+    .navlinks{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">Temilade-Jesu<span>.</span></div>
+    <div class="navlinks">
+      <a href="#about">About</a>
+      <a href="#project">Project</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <a class="navcta" href="#contact">Get in touch</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Data Analyst</div>
+    <div class="hero-grid">
+      <div>
+        <h1>I turn <em>raw records</em> into decisions people can act on.</h1>
+        <p class="dek">Data analyst with a background in institutional administration — I bring structured, source-verified analysis to messy real-world data, and communicate it in a form every stakeholder, technical or not, can use.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#project">View the flagship project →</a>
+          <a class="btn btn-ghost" href="#contact">Download CV</a>
+        </div>
+      </div>
+      <div class="signal-card">
+        <span class="tag">Flagship analysis · attrition risk</span>
+        <div class="spark" id="spark"></div>
+        <div class="metric">$6.8M</div>
+        <div class="metric-label">Estimated annual cost of preventable employee attrition, identified &amp; quantified</div>
+      </div>
+    </div>
+  </header>
+
+  <section id="about">
+    <div class="section-head">
+      <div class="section-num">01 — About</div>
+      <h2>From institutional records to structured insight</h2>
+      <p class="section-note">My path into data analysis started with real operational data — payroll, attendance, and administrative records — not a classroom exercise.</p>
+    </div>
+    <div class="about-grid">
+      <div>
+        <p>I hold a B.Sc.Ed in Education and Biology and spent my national service as an Executive Assistant inside a state ministry, where I managed payroll data for 1,400+ employees and built a verification process that cut data entry errors by 40%.</p>
+        <p>That work exposed me to real, high-stakes data problems long before I had formal analytics training — which is exactly why I went and got it: SQL, Excel, and Power BI, applied to the same kind of operational questions I was already solving by hand.</p>
+        <p>I approach analysis the way I approached administration: verify the source, question the number before you present it, and always end with something a decision-maker can act on.</p>
+      </div>
+      <div class="timeline">
+        <div class="tl-item"><div class="yr">2024</div><div class="what">B.Sc.Ed, Education &amp; Biology</div><div class="where">Obafemi Awolowo University</div></div>
+        <div class="tl-item"><div class="yr">2024–2025</div><div class="what">Executive Assistant (NYSC)</div><div class="where">Oyo State Ministry of Education, Science &amp; Technology</div></div>
+        <div class="tl-item"><div class="yr">2025</div><div class="what">Excel Skills for Data Analysis, SQL for Data Analysis</div><div class="where">Coursera certifications</div></div>
+        <div class="tl-item"><div class="yr">2026</div><div class="what">Power BI</div><div class="where">In progress</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="project">
+    <div class="section-head">
+      <div class="section-num">02 — Flagship project</div>
+      <h2>Workforce Retention Intelligence</h2>
+      <p class="section-note">A full analytics workflow on 1,470 employee records — from raw data to a leadership-ready case study.</p>
+    </div>
+    <div class="project-card">
+      <div class="project-media">
+        <div class="stat"><span class="n">16.1%</span><span class="l">OVERALL ATTRITION RATE</span></div>
+        <div class="stat"><span class="n">30.5%</span><span class="l">ATTRITION AMONG OVERTIME STAFF</span></div>
+        <div class="stat"><span class="n">$6.8M</span><span class="l">EST. ANNUAL REPLACEMENT COST</span></div>
+      </div>
+      <div class="project-body">
+        <span class="tag">Case study</span>
+        <h3>Why 1 in 6 employees were leaving — and what it was costing</h3>
+        <p>Analyzed attrition drivers across department, role, tenure, and workload, isolating overtime and early tenure as the two strongest predictors of turnover, then quantified the cost and delivered four prioritized retention actions.</p>
+        <div class="chips">
+          <span class="chip">Python / pandas</span>
+          <span class="chip">Excel (live formulas)</span>
+          <span class="chip">Data storytelling</span>
+          <span class="chip">Cost modeling</span>
+        </div>
+        <a class="btn btn-primary" href="Workforce_Retention_Dashboard.html">Open full case study →</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="section-head">
+      <div class="section-num">03 — Skills</div>
+      <h2>What I work with</h2>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-group">
+        <h4>Analysis</h4>
+        <div class="skill-item">
+          <div class="skill-row"><span>Excel (advanced)</span></div>
+          <div class="skill-bar-track"><div class="skill-bar-fill" style="width:90%"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-row"><span>SQL</span></div>
+          <div class="skill-bar-track"><div class="skill-bar-fill" style="width:75%"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-row"><span>Power BI</span></div>
+          <div class="skill-bar-track"><div class="skill-bar-fill" style="width:55%"></div></div>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h4>Tools</h4>
+        <div class="skill-item">
+          <div class="skill-row"><span>Python (pandas)</span></div>
+          <div class="skill-bar-track"><div class="skill-bar-fill" style="width:65%"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-row"><span>Payforce</span></div>
+          <div class="skill-bar-track"><div class="skill-bar-fill" style="width:85%"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-row"><span>Microsoft Access</span></div>
+          <div class="skill-bar-track"><div class="skill-bar-fill" style="width:70%"></div></div>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h4>Foundations</h4>
+        <div class="skill-item">
+          <div class="skill-row"><span>Data cleaning &amp; QA</span></div>
+          <div class="skill-bar-track"><div class="skill-bar-fill" style="width:88%"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-row"><span>Stakeholder reporting</span></div>
+          <div class="skill-bar-track"><div class="skill-bar-fill" style="width:90%"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-row"><span>Process improvement</span></div>
+          <div class="skill-bar-track"><div class="skill-bar-fill" style="width:80%"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="contact-panel">
+      <div>
+        <h2>Let's talk about a role</h2>
+        <p class="section-note">Open to data analyst, business analyst, and analytics-adjacent roles — Lagos-based, remote, or hybrid.</p>
+      </div>
+      <div class="contact-links">
+        <a href="mailto:youremail@example.com">Email <span class="arrow">→</span></a>
+        <a href="https://linkedin.com/in/yourprofile" target="_blank">LinkedIn <span class="arrow">→</span></a>
+        <a href="cv.pdf" target="_blank">Download CV <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>© 2026 Temilade-Jesu. Built with HTML &amp; CSS.</div>
+    <div>Last updated July 2026</div>
+  </footer>
+</div>
+
+<script>
+  const spark = document.getElementById('spark');
+  const vals = [22,28,24,31,27,35,30,39,33,41];
+  vals.forEach((v,i)=>{
+    const bar = document.createElement('div');
+    bar.style.height = v+'%';
+    if(i===vals.length-1) bar.classList.add('hi');
+    spark.appendChild(bar);
+  });
+</script>
+
+</body>
+</html>
