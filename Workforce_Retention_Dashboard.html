@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workforce Retention Intelligence — HR Attrition Analysis</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root{
+    --ink:#12181B;
+    --paper:#F6F4EF;
+    --panel:#FFFFFF;
+    --line:#DDD9CE;
+    --slate:#5B6B6F;
+    --signal:#C4552D;   /* clay-rust: risk / attrition accent */
+    --signal-soft:#F3DCC9;
+    --steady:#2F6B5E;   /* deep teal-green: retained / stable */
+    --steady-soft:#DCE9E2;
+    --gold:#B98B2A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px;}
+
+  /* HERO */
+  header.hero{
+    border-bottom:1px solid var(--line);
+    padding:64px 0 48px;
+    position:relative;
+    overflow:hidden;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--signal);
+    margin-bottom:18px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--signal);display:inline-block;}
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(2.1rem,4.4vw,3.6rem);
+    line-height:1.03;
+    letter-spacing:-0.01em;
+    margin:0 0 20px;
+    max-width:15ch;
+  }
+  h1 em{font-style:italic;color:var(--signal);}
+  .dek{
+    font-size:1.08rem;
+    color:var(--slate);
+    max-width:60ch;
+    line-height:1.6;
+    margin:0 0 32px;
+  }
+  .hero-stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:0;
+    border-top:1px solid var(--line);
+    margin-top:8px;
+  }
+  .hstat{padding:20px 24px 4px 0;border-right:1px solid var(--line);}
+  .hstat:last-child{border-right:none;}
+  .hstat .num{
+    font-family:'Fraunces',serif;
+    font-size:2rem;
+    font-weight:600;
+    color:var(--ink);
+    line-height:1;
+  }
+  .hstat.risk .num{color:var(--signal);}
+  .hstat .label{
+    font-size:.78rem;
+    color:var(--slate);
+    margin-top:8px;
+    line-height:1.4;
+  }
+
+  section{padding:56px 0;border-bottom:1px solid var(--line);}
+  section:last-of-type{border-bottom:none;}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;}
+  .section-num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.75rem;
+    color:var(--slate);
+    letter-spacing:.08em;
+  }
+  h2{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:1.6rem;
+    margin:6px 0 6px;
+  }
+  .section-note{color:var(--slate);font-size:.95rem;max-width:62ch;margin:0 0 28px;line-height:1.6;}
+
+  .grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:24px;
+  }
+  .panel h3{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:.95rem;
+    margin:0 0 4px;
+  }
+  .panel .sub{font-size:.8rem;color:var(--slate);margin-bottom:16px;}
+  canvas{max-width:100%;}
+
+  .insight-card{
+    border-left:3px solid var(--signal);
+    padding:14px 18px;
+    background:var(--signal-soft);
+    border-radius:0 4px 4px 0;
+    font-size:.92rem;
+    line-height:1.55;
+  }
+  .insight-card.steady{border-left-color:var(--steady);background:var(--steady-soft);}
+  .insight-card b{font-weight:600;}
+
+  .risk-table{width:100%;border-collapse:collapse;font-size:.88rem;}
+  .risk-table th{
+    text-align:left;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.7rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--slate);
+    padding:8px 10px;
+    border-bottom:1px solid var(--line);
+    font-weight:500;
+  }
+  .risk-table td{padding:10px;border-bottom:1px solid var(--line);}
+  .bar-track{background:#EDEAE1;border-radius:3px;height:8px;width:100%;overflow:hidden;}
+  .bar-fill{height:100%;background:var(--signal);border-radius:3px;}
+
+  .reco{
+    display:flex;
+    gap:16px;
+    padding:20px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .reco:last-child{border-bottom:none;}
+  .reco .tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.72rem;
+    color:var(--gold);
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    min-width:110px;
+    padding-top:3px;
+  }
+  .reco p{margin:0;font-size:.93rem;line-height:1.6;color:var(--ink);}
+  .reco strong{font-family:'Fraunces',serif;font-weight:600;font-size:1.02rem;display:block;margin-bottom:4px;}
+
+  footer{
+    padding:36px 0 56px;
+    color:var(--slate);
+    font-size:.82rem;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  footer a{color:var(--ink);}
+
+  @media (max-width:760px){
+    .hero-stats{grid-template-columns:1fr 1fr;}
+    .hstat{border-right:none;border-bottom:1px solid var(--line);padding-bottom:16px;}
+    .grid2{grid-template-columns:1fr;}
+    .grid3{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Case Study · People Analytics</div>
+    <h1>Why 1 in 6 employees are <em>walking out the door</em> — and what it's costing.</h1>
+    <p class="dek">An end-to-end analysis of 1,470 employee records to identify the operational drivers of attrition and translate them into a retention action plan a leadership team can act on this quarter.</p>
+    <div class="hero-stats">
+      <div class="hstat risk"><div class="num">16.1%</div><div class="label">Overall attrition rate</div></div>
+      <div class="hstat risk"><div class="num">$6.8M</div><div class="label">Estimated annual replacement cost</div></div>
+      <div class="hstat risk"><div class="num">34.9%</div><div class="label">Attrition among staff &lt;2yrs tenure</div></div>
+      <div class="hstat"><div class="num">1,470</div><div class="label">Employees analyzed, 35 variables</div></div>
+    </div>
+  </header>
+
+  <section id="s1">
+    <div class="section-head">
+      <div><div class="section-num">01 — The signal</div><h2>Overtime is the single strongest predictor of attrition</h2></div>
+    </div>
+    <p class="section-note">Employees who regularly work overtime leave at nearly <b>3x the rate</b> of those who don't — a stronger split than department, role, or income alone.</p>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Attrition rate by overtime status</h3>
+        <div class="sub">% of employees who left, grouped by OverTime flag</div>
+        <canvas id="chartOT" height="200"></canvas>
+      </div>
+      <div class="panel" style="display:flex;flex-direction:column;gap:16px;justify-content:center;">
+        <div class="insight-card"><b>30.5%</b> of overtime workers left the company, vs <b>10.4%</b> of those without overtime.</div>
+        <div class="insight-card steady">Overtime employees also report lower average work-life balance scores, compounding the risk.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s2">
+    <div class="section-head">
+      <div><div class="section-num">02 — Where it concentrates</div><h2>Sales Representatives and new hires are the highest-risk groups</h2></div>
+    </div>
+    <p class="section-note">Attrition isn't evenly distributed — it clusters sharply by role and by tenure, which means retention spend works best when targeted rather than spread evenly.</p>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Attrition rate by job role</h3>
+        <div class="sub">Ranked highest to lowest risk</div>
+        <canvas id="chartRole" height="260"></canvas>
+      </div>
+      <div class="panel">
+        <h3>Top risk segments</h3>
+        <div class="sub">Ranked by relative attrition rate</div>
+        <table class="risk-table" id="riskTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="s3">
+    <div class="section-head">
+      <div><div class="section-num">03 — The lifecycle view</div><h2>Risk is highest in the first two years, then drops sharply</h2></div>
+    </div>
+    <p class="section-note">New hires (under 2 years) leave at <b>34.9%</b>, compared to <b>12.9%</b> for tenured staff — pointing to an onboarding and early-career support gap rather than a company-wide culture problem.</p>
+    <div class="grid3">
+      <div class="panel">
+        <h3>By tenure</h3>
+        <div class="sub">New hire vs. tenured</div>
+        <canvas id="chartTenure" height="180"></canvas>
+      </div>
+      <div class="panel">
+        <h3>By age band</h3>
+        <div class="sub">Youngest cohort at highest risk</div>
+        <canvas id="chartAge" height="180"></canvas>
+      </div>
+      <div class="panel">
+        <h3>By commute distance</h3>
+        <div class="sub">Longer commutes, more churn</div>
+        <canvas id="chartDist" height="180"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section id="s4">
+    <div class="section-head">
+      <div><div class="section-num">04 — The business case</div><h2>Retention is cheaper than replacement</h2></div>
+    </div>
+    <p class="section-note">Using a standard HR benchmark of ~50% of annual salary per replacement (recruiting, onboarding, lost productivity), the 237 employees who left this year represent a real, avoidable cost.</p>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Average monthly income</h3>
+        <div class="sub">Stayed vs. left</div>
+        <canvas id="chartIncome" height="200"></canvas>
+      </div>
+      <div class="panel" style="display:flex;flex-direction:column;justify-content:center;gap:14px;">
+        <div class="insight-card"><b>$6,807,246</b> estimated annual cost of attrition across 237 departures.</div>
+        <div class="insight-card steady">Employees who left earned <b>$2,046 less per month on average</b> — pay is a factor, but not the dominant one once overtime and tenure are controlled for.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s5">
+    <div class="section-head">
+      <div><div class="section-num">05 — Recommendations</div><h2>Where to act first</h2></div>
+    </div>
+    <div class="reco">
+      <div class="tag">Priority 1</div>
+      <p><strong>Cap and monitor overtime in Sales &amp; Lab Technician roles</strong>Introduce workload alerts once an employee exceeds sustained overtime for 3+ consecutive cycles — the single highest-leverage intervention identified.</p>
+    </div>
+    <div class="reco">
+      <div class="tag">Priority 2</div>
+      <p><strong>Build a structured 24-month onboarding runway</strong>New hires are 2.7x more likely to leave. A staged check-in cadence (30/90/180 day, then quarterly through year two) targets the exact window where risk is highest.</p>
+    </div>
+    <div class="reco">
+      <div class="tag">Priority 3</div>
+      <p><strong>Review commute-related flexibility for the 21–30km band</strong>Employees commuting furthest churn at nearly double the rate of those nearby — hybrid or transport-support options could offset this cheaply.</p>
+    </div>
+    <div class="reco">
+      <div class="tag">Priority 4</div>
+      <p><strong>Re-examine the Sales Representative role specifically</strong>At 39.8% attrition, this single role drives a disproportionate share of total cost — worth a standalone diagnostic (comp structure, quota design, manager support).</p>
+    </div>
+  </section>
+
+  <footer>
+    <div>Dataset: IBM HR Analytics Employee Attrition (1,470 records, 35 variables) · Analysis by Temilade-Jesu</div>
+    <div>Built with Python (pandas) &amp; Chart.js</div>
+  </footer>
+</div>
+
+<script>
+const D = {
+  ot: {No:10.4, Yes:30.5},
+  role: {"Sales Representative":39.8,"Laboratory Technician":23.9,"Human Resources":23.1,"Sales Executive":17.5,"Research Scientist":16.1,"Healthcare Representative":6.9,"Manufacturing Director":6.9,"Manager":4.9,"Research Director":2.5},
+  tenure: {"New hire (<2yr)":34.9, "Tenured (2yr+)":12.9},
+  age: {"18-25":35.8,"26-35":19.1,"36-45":9.2,"46+":12.5},
+  dist: {"0-5 km":13.8,"6-10 km":14.5,"11-20 km":20.0,"21-30 km":22.1},
+  income: {Stayed:6833, Left:4787}
+};
+
+const ink = '#12181B', signal = '#C4552D', steady='#2F6B5E', slate='#5B6B6F', line='#DDD9CE';
+Chart.defaults.font.family = "'Inter',sans-serif";
+Chart.defaults.color = slate;
+Chart.defaults.font.size = 11;
+
+function baseGrid(){ return { color: line, drawTicks:false }; }
+
+new Chart(document.getElementById('chartOT'), {
+  type:'bar',
+  data:{labels:['No Overtime','Overtime'], datasets:[{data:[D.ot.No,D.ot.Yes], backgroundColor:[steady,signal], borderRadius:4, maxBarThickness:70}]},
+  options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid:baseGrid(), ticks:{callback:v=>v+'%'}}, x:{grid:{display:false}}}}
+});
+
+const roleLabels = Object.keys(D.role);
+new Chart(document.getElementById('chartRole'), {
+  type:'bar',
+  data:{labels:roleLabels, datasets:[{data:Object.values(D.role), backgroundColor: roleLabels.map(r=>D.role[r]>20?signal:'#D9A48A'), borderRadius:3}]},
+  options:{indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true, grid:baseGrid(), ticks:{callback:v=>v+'%'}}, y:{grid:{display:false}}}}
+});
+
+new Chart(document.getElementById('chartTenure'), {
+  type:'bar',
+  data:{labels:Object.keys(D.tenure), datasets:[{data:Object.values(D.tenure), backgroundColor:[signal,steady], borderRadius:4}]},
+  options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid:baseGrid(), ticks:{callback:v=>v+'%'}}, x:{grid:{display:false}}}}
+});
+
+new Chart(document.getElementById('chartAge'), {
+  type:'line',
+  data:{labels:Object.keys(D.age), datasets:[{data:Object.values(D.age), borderColor:signal, backgroundColor:'rgba(196,85,45,0.12)', fill:true, tension:.35, pointBackgroundColor:signal}]},
+  options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid:baseGrid(), ticks:{callback:v=>v+'%'}}, x:{grid:{display:false}}}}
+});
+
+new Chart(document.getElementById('chartDist'), {
+  type:'bar',
+  data:{labels:Object.keys(D.dist), datasets:[{data:Object.values(D.dist), backgroundColor:'#D9A48A', borderRadius:3}]},
+  options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid:baseGrid(), ticks:{callback:v=>v+'%'}}, x:{grid:{display:false}}}}
+});
+
+new Chart(document.getElementById('chartIncome'), {
+  type:'bar',
+  data:{labels:['Stayed','Left'], datasets:[{data:[D.income.Stayed,D.income.Left], backgroundColor:[steady,signal], borderRadius:4, maxBarThickness:70}]},
+  options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid:baseGrid(), ticks:{callback:v=>'$'+v}}, x:{grid:{display:false}}}}
+});
+
+// Risk table
+const tbl = document.getElementById('riskTable');
+const rows = [
+  {label:'Sales Representative', val:39.8},
+  {label:'New hire (<2yr tenure)', val:34.9},
+  {label:'Age 18–25', val:35.8},
+  {label:'Overtime workers', val:30.5},
+  {label:'Commute 21–30km', val:22.1},
+];
+let html = '<tr><th>Segment</th><th>Rate</th><th></th></tr>';
+rows.sort((a,b)=>b.val-a.val).forEach(r=>{
+  html += `<tr><td>${r.label}</td><td style="font-family:'JetBrains Mono',monospace;font-weight:500;">${r.val}%</td><td style="width:100px;"><div class="bar-track"><div class="bar-fill" style="width:${r.val*2}%"></div></div></td></tr>`;
+});
+tbl.innerHTML = html;
+</script>
+
+</body>
+</html>
